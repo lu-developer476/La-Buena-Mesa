@@ -95,7 +95,6 @@ a { color: inherit; }
 .menu-category { align-self: center; padding: 4px 8px; border-radius: 2px; background: #edf0e7; color: #5c6957; font-size: 0.61rem; font-weight: 800; }
 .menu-description { min-height: 45px; margin: 0; color: #606359; font-size: 0.84rem; line-height: 1.55; }
 .menu-details { margin: 0; color: var(--color-muted); font-size: 0.71rem; font-weight: 700; }
-.menu-allergens { min-height: 28px; margin: 0; color: #8a8175; font-size: 0.67rem; line-height: 1.4; }
 .menu-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid #eee8df; }
 .menu-price { color: var(--color-rust); font-size: 1.13rem; }
 .menu-disclaimer { max-width: 880px; margin: 25px auto 0; padding: 13px 16px; border-left: 3px solid var(--color-gold); background: #f0e9dc; color: #6f675c; font-size: 0.75rem; line-height: 1.6; }
@@ -216,8 +215,7 @@ a { color: inherit; }
   .trust-strip > div { grid-template-columns: 32px 1fr; }
   .menu-grid, .location-grid, .contact-grid { grid-template-columns: 1fr; }
   .menu-card-body { padding: 16px; }
-  .menu-description, .menu-allergens { min-height: auto; }
-  .story-section, .reservation-layout { grid-template-columns: 1fr; }
+  .menu-description,   .story-section, .reservation-layout { grid-template-columns: 1fr; }
   .story-image, .story-image img { min-height: 260px; max-height: 340px; }
   .story-copy h1 { font-size: 2.7rem; }
   .reservation-form, .contact-card { padding: 20px; }

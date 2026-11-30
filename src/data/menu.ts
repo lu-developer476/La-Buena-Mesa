@@ -8,7 +8,6 @@ export type MenuItem = {
   image: string;
   price: number;
   portion: string;
-  allergens: string[];
   featured?: boolean;
 };
 
@@ -19,7 +18,7 @@ export const menuCategories: Array<"Todos" | MenuCategory> = [
   "Postres",
 ];
 
-// IMPORTANTE: precios, recetas, porciones y alérgenos son datos de demostración.
+// IMPORTANTE: precios, recetas y porciones son datos de demostración.
 // Deben validarse con el establecimiento antes de publicar o aceptar pedidos.
 export const menuItems: MenuItem[] = [
   {
@@ -30,7 +29,6 @@ export const menuItems: MenuItem[] = [
     image: "bife-parrilla.jpg",
     price: 23900,
     portion: "Porción individual",
-    allergens: ["Puede contener trazas de mostaza"],
     featured: true,
   },
   {
@@ -41,7 +39,6 @@ export const menuItems: MenuItem[] = [
     image: "milanesa-napolitana.jpg",
     price: 18500,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos"],
     featured: true,
   },
   {
@@ -52,7 +49,6 @@ export const menuItems: MenuItem[] = [
     image: "pasta-casera.jpg",
     price: 16900,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos", "Huevo"],
   },
   {
     id: "risotto-hongos",
@@ -62,7 +58,6 @@ export const menuItems: MenuItem[] = [
     image: "risotto-hongos.jpg",
     price: 20500,
     portion: "Porción individual",
-    allergens: ["Lácteos"],
     featured: true,
   },
   {
@@ -73,7 +68,6 @@ export const menuItems: MenuItem[] = [
     image: "ensalada-cesar.jpg",
     price: 14600,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos", "Huevo", "Pescado"],
   },
   {
     id: "pollo-limon",
@@ -83,7 +77,6 @@ export const menuItems: MenuItem[] = [
     image: "pollo-limon.jpg",
     price: 17800,
     portion: "Porción individual",
-    allergens: [],
   },
   {
     id: "hamburguesa-gourmet",
@@ -93,7 +86,6 @@ export const menuItems: MenuItem[] = [
     image: "hamburguesa-gourmet.jpg",
     price: 16500,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos", "Huevo"],
     featured: true,
   },
   {
@@ -104,7 +96,6 @@ export const menuItems: MenuItem[] = [
     image: "tacos-carne.jpg",
     price: 17200,
     portion: "3 unidades",
-    allergens: ["Gluten"],
   },
   {
     id: "pizza-artesanal",
@@ -114,7 +105,6 @@ export const menuItems: MenuItem[] = [
     image: "pizza-artesanal.jpg",
     price: 16400,
     portion: "Pizza mediana",
-    allergens: ["Gluten", "Lácteos"],
   },
   {
     id: "salmon-grillado",
@@ -124,7 +114,6 @@ export const menuItems: MenuItem[] = [
     image: "salmon-grillado.jpg",
     price: 27500,
     portion: "Porción individual",
-    allergens: ["Pescado"],
   },
   {
     id: "vino-tinto",
@@ -134,7 +123,6 @@ export const menuItems: MenuItem[] = [
     image: "vino-tinto.jpg",
     price: 14500,
     portion: "Botella de 750 ml",
-    allergens: ["Contiene sulfitos"],
   },
   {
     id: "vino-blanco",
@@ -144,7 +132,6 @@ export const menuItems: MenuItem[] = [
     image: "vino-blanco.jpg",
     price: 13800,
     portion: "Botella de 750 ml",
-    allergens: ["Contiene sulfitos"],
   },
   {
     id: "cerveza-artesanal",
@@ -154,7 +141,6 @@ export const menuItems: MenuItem[] = [
     image: "cerveza-artesanal.jpg",
     price: 6900,
     portion: "Botella de 473 ml",
-    allergens: ["Gluten"],
   },
   {
     id: "limonada",
@@ -164,7 +150,6 @@ export const menuItems: MenuItem[] = [
     image: "limonada.jpg",
     price: 4900,
     portion: "Vaso de 500 ml",
-    allergens: [],
   },
   {
     id: "agua-saborizada",
@@ -174,7 +159,6 @@ export const menuItems: MenuItem[] = [
     image: "agua-saborizada.jpg",
     price: 3500,
     portion: "Botella de 500 ml",
-    allergens: [],
   },
   {
     id: "flan-caramelo",
@@ -184,7 +168,6 @@ export const menuItems: MenuItem[] = [
     image: "flan-caramelo.jpg",
     price: 6900,
     portion: "Porción individual",
-    allergens: ["Lácteos", "Huevo"],
   },
   {
     id: "tiramisu",
@@ -194,7 +177,6 @@ export const menuItems: MenuItem[] = [
     image: "tiramisu.jpg",
     price: 7900,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos", "Huevo"],
     featured: true,
   },
   {
@@ -205,7 +187,6 @@ export const menuItems: MenuItem[] = [
     image: "cheesecake-frutos.jpg",
     price: 8200,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos", "Huevo"],
   },
   {
     id: "helado-artesanal",
@@ -215,7 +196,6 @@ export const menuItems: MenuItem[] = [
     image: "helado-artesanal.jpg",
     price: 6500,
     portion: "2 bochas",
-    allergens: ["Lácteos"],
   },
   {
     id: "brownie-chocolate",
@@ -225,7 +205,6 @@ export const menuItems: MenuItem[] = [
     image: "brownie-chocolate.jpg",
     price: 7500,
     portion: "Porción individual",
-    allergens: ["Gluten", "Lácteos", "Huevo"],
   },
 ];
 

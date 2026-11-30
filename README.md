@@ -31,7 +31,7 @@ Las solicitudes de reserva se envían por correo, pero el envío no confirma dis
 
 ## Datos comerciales
 
-Los precios, recetas, porciones y alérgenos de la carta deben ser revisados y aprobados por el establecimiento antes de aceptar pedidos reales. La dirección exacta y los horarios también requieren confirmación.
+Los precios, recetas y porciones de la carta deben ser revisados y aprobados por el establecimiento antes de aceptar pedidos reales. La dirección exacta y los horarios también requieren confirmación.
 
 ## Stack
 

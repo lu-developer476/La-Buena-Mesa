@@ -62,11 +62,6 @@ export default function Menu({ onAddToCart }: MenuProps) {
               </div>
               <p className="menu-description">{item.description}</p>
               <p className="menu-details">{item.portion}</p>
-              <p className="menu-allergens">
-                {item.allergens.length > 0
-                  ? "Alérgenos orientativos: " + item.allergens.join(", ")
-                  : "Sin alérgenos declarados en esta ficha de muestra"}
-              </p>
 
               <div className="menu-card-footer">
                 <strong className="menu-price">{formatPrice(item.price)}</strong>

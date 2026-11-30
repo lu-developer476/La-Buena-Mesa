@@ -43,6 +43,8 @@ export default function CartDrawer({
   const [submitting, setSubmitting] = useState(false);
   const [emailStatus, setEmailStatus] = useState<"sent" | "failed" | null>(null);
   const [error, setError] = useState("");
+  const [qrDownloadStatus, setQrDownloadStatus] = useState("");
+  const qrContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -142,6 +144,64 @@ export default function CartDrawer({
     totalARS: order.total,
   }) : "";
 
+  async function downloadQr() {
+    const svg = qrContainerRef.current?.querySelector("svg");
+    if (!svg) return;
+
+    const svgCopy = svg.cloneNode(true) as SVGSVGElement;
+    const qrSize = 660;
+    const padding = 36;
+    svgCopy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svgCopy.setAttribute("width", String(qrSize));
+    svgCopy.setAttribute("height", String(qrSize));
+
+    const svgMarkup = new XMLSerializer().serializeToString(svgCopy);
+    const svgUrl = URL.createObjectURL(
+      new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" }),
+    );
+
+    try {
+      const image = new Image();
+      const imageLoaded = new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("No se pudo preparar la imagen del QR."));
+      });
+      image.src = svgUrl;
+      await imageLoaded;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = qrSize + padding * 2;
+      canvas.height = qrSize + padding * 2;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("No se pudo crear la imagen PNG.");
+
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, padding, padding, qrSize, qrSize);
+
+      const pngBlob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("No se pudo generar el archivo PNG."));
+        }, "image/png");
+      });
+
+      const pngUrl = URL.createObjectURL(pngBlob);
+      const link = document.createElement("a");
+      link.href = pngUrl;
+      link.download = "La-Buena-Mesa-" + (order?.code ?? "pedido") + ".png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+      setQrDownloadStatus("QR descargado en formato PNG.");
+    } catch {
+      setQrDownloadStatus("No se pudo descargar el QR. Probá nuevamente.");
+    } finally {
+      URL.revokeObjectURL(svgUrl);
+    }
+  }
+
   return (
     <div className="drawer-backdrop" role="presentation">
       <button className="drawer-dismiss" type="button" aria-label="Cerrar pedido" onClick={onClose} />
@@ -157,7 +217,9 @@ export default function CartDrawer({
         {order ? (
           <div className="order-confirmation">
             <p className="order-confirmation-lead">Presentá este QR al recibir el delivery o al retirar tu pedido en el local.</p>
-            <div className="order-qr"><QRCodeSVG value={qrValue} size={220} level="M" includeMargin /></div>
+            <div className="order-qr" ref={qrContainerRef}><QRCodeSVG value={qrValue} size={220} level="M" includeMargin /></div>
+            <button className="button button-full" type="button" onClick={downloadQr}>Descargar QR</button>
+            {qrDownloadStatus && <p className="order-email-status" role="status">{qrDownloadStatus}</p>}
             <strong className="order-code">{order.code}</strong>
             <p className="order-email-status" role="status">
               {emailStatus === "sent"
