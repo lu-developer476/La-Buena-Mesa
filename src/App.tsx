@@ -5,7 +5,7 @@ import ReservationForm from "./components/ReservationForm";
 import CateringForm from "./components/CateringForm";
 import SuggestionForm from "./components/SuggestionForm";
 import { formatPrice, menuItems, type MenuItem } from "./data/menu";
-import type { CartLine } from "./components/CartDrawer";
+import type { CartLine, PaymentMethod } from "./components/CartDrawer";
 import { sendNotificationEmails } from "./lib/email";
 
 type SectionId = "menu" | "quienes-somos" | "reservas" | "ubicacion" | "contacto";
@@ -81,6 +81,7 @@ export default function App() {
   async function notifyOrder(order: {
     code: string; createdAt: string; customerName: string; customerEmail: string;
     customerPhone: string; fulfillment: "delivery" | "pickup"; address: string;
+    paymentMethod: PaymentMethod;
     items: Array<{ name: string; quantity: number; unitPrice: number; lineTotal: number }>;
     total: number;
   }) {
@@ -93,6 +94,7 @@ export default function App() {
       "Teléfono: " + order.customerPhone,
       "Modalidad: " + (order.fulfillment === "delivery" ? "Delivery" : "Retiro en el local"),
       "Dirección: " + order.address,
+      "Medio de pago: " + order.paymentMethod,
       ...order.items.map((line) => line.quantity + " × " + line.name + " — " + formatPrice(line.lineTotal)),
       "Total: " + formatPrice(order.total),
     ].join("\\n");

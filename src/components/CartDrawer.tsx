@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatPrice, type MenuItem } from "../data/menu";
 
+export type PaymentMethod = "Efectivo" | "Transferencia" | "QR";
+
 export type CartLine = {
   item: MenuItem;
   quantity: number;
@@ -15,6 +17,7 @@ type OrderDetails = {
   customerPhone: string;
   fulfillment: "delivery" | "pickup";
   address: string;
+  paymentMethod: PaymentMethod;
   items: Array<{ name: string; quantity: number; unitPrice: number; lineTotal: number }>;
   total: number;
 };
@@ -40,6 +43,7 @@ export default function CartDrawer({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [order, setOrder] = useState<OrderDetails | null>(null);
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">("delivery");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Efectivo");
   const [submitting, setSubmitting] = useState(false);
   const [emailStatus, setEmailStatus] = useState<"sent" | "failed" | null>(null);
   const [error, setError] = useState("");
@@ -109,6 +113,7 @@ export default function CartDrawer({
       customerPhone: String(data.get("customerPhone") ?? ""),
       fulfillment,
       address: fulfillment === "delivery" ? String(data.get("address") ?? "") : "Retiro en el local",
+      paymentMethod,
       items: items.map(({ item, quantity }) => ({
         name: item.name,
         quantity,
@@ -140,6 +145,7 @@ export default function CartDrawer({
     phone: order.customerPhone,
     fulfillment: order.fulfillment,
     address: order.address,
+    paymentMethod: order.paymentMethod,
     items: order.items,
     totalARS: order.total,
   }) : "";
@@ -232,6 +238,7 @@ export default function CartDrawer({
               ))}
               <div className="order-receipt-total"><span>Total</span><strong>{formatPrice(order.total)}</strong></div>
               <p>{order.fulfillment === "delivery" ? "Delivery: " + order.address : "Retiro en el local"}</p>
+              <p>Medio de pago: {order.paymentMethod}</p>
               <p>Cliente: {order.customerName} · {order.customerPhone}</p>
             </div>
             <button className="button button-full" type="button" onClick={() => window.print()}>Imprimir comprobante</button>
@@ -284,6 +291,13 @@ export default function CartDrawer({
                   </select>
                 </label>
                 {fulfillment === "delivery" && <label>Dirección de entrega<textarea name="address" rows={2} required placeholder="Calle, número, piso/departamento y localidad" /></label>}
+                <label>Medio de pago
+                  <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="QR">QR</option>
+                  </select>
+                </label>
               </section>
 
               {error && <p className="form-error" role="alert">{error}</p>}
