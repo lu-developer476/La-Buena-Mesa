@@ -1,6 +1,20 @@
-import { FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useRef, useState } from "react";
+
+function buildReservationSummary(form: HTMLFormElement) {
+  const formData = new FormData(form);
+  return [
+    "Solicitud de reserva — La Buena Mesa",
+    "Nombre: " + String(formData.get("name") ?? ""),
+    "Teléfono: " + String(formData.get("phone") ?? ""),
+    "Fecha: " + String(formData.get("date") ?? ""),
+    "Horario solicitado: " + String(formData.get("time") ?? ""),
+    "Personas: " + String(formData.get("guests") ?? ""),
+    "Comentarios: " + String(formData.get("notes") || "Sin comentarios"),
+  ].join("\n");
+}
 
 export default function ReservationForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [preparedSummary, setPreparedSummary] = useState("");
   const [copyStatus, setCopyStatus] = useState("Copiar solicitud");
 
@@ -13,24 +27,25 @@ export default function ReservationForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const summary = [
-      "Solicitud de reserva — La Buena Mesa",
-      "Nombre: " + String(formData.get("name") ?? ""),
-      "Teléfono: " + String(formData.get("phone") ?? ""),
-      "Fecha: " + String(formData.get("date") ?? ""),
-      "Horario solicitado: " + String(formData.get("time") ?? ""),
-      "Personas: " + String(formData.get("guests") ?? ""),
-      "Comentarios: " + String(formData.get("notes") ?? "Sin comentarios"),
-    ].join("\n");
+    setPreparedSummary(buildReservationSummary(event.currentTarget));
+    setCopyStatus("Copiar solicitud");
+  }
 
-    setPreparedSummary(summary);
+  function handleChange(event: ChangeEvent<HTMLFormElement>) {
+    if (!preparedSummary) return;
+    setPreparedSummary(buildReservationSummary(event.currentTarget));
     setCopyStatus("Copiar solicitud");
   }
 
   async function copyRequest() {
+    const form = formRef.current;
+    if (!form || !form.reportValidity()) return;
+
+    const currentSummary = buildReservationSummary(form);
+    setPreparedSummary(currentSummary);
+
     try {
-      await navigator.clipboard.writeText(preparedSummary);
+      await navigator.clipboard.writeText(currentSummary);
       setCopyStatus("Solicitud copiada");
     } catch {
       setCopyStatus("No se pudo copiar");
@@ -54,7 +69,12 @@ export default function ReservationForm() {
         </div>
       </div>
 
-      <form className="site-form reservation-form" onSubmit={handleSubmit}>
+      <form
+        ref={formRef}
+        className="site-form reservation-form"
+        onSubmit={handleSubmit}
+        onChange={handleChange}
+      >
         <label>
           Nombre y apellido
           <input name="name" autoComplete="name" placeholder="Tu nombre" required />
