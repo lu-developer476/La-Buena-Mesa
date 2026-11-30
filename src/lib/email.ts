@@ -38,16 +38,29 @@ export async function sendNotificationEmails({
       { publicKey },
     );
 
-  const results = await Promise.allSettled([
-    sendTo(restaurantEmail, "La Buena Mesa"),
-    sendTo(customerEmail, customerName),
-  ]);
+  const recipients = [
+    { email: restaurantEmail, name: "La Buena Mesa" },
+    { email: customerEmail, name: customerName },
+  ];
+  const results: boolean[] = [];
 
-  if (results.every((result) => result.status === "fulfilled")) return;
+  for (const [index, recipient] of recipients.entries()) {
+    try {
+      await sendTo(recipient.email, recipient.name);
+      results.push(true);
+    } catch {
+      results.push(false);
+    }
+
+    // EmailJS documents a limit of one send request per second.
+    if (index < recipients.length - 1) {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 1100));
+    }
+  }
+
+  if (results.every(Boolean)) return;
 
   throw new Error(
-    results.some((result) => result.status === "rejected")
-      ? "No se pudieron enviar todos los correos. Revisá la configuración e intentá nuevamente."
-      : "No se pudieron enviar los correos.",
+    "No se pudieron enviar todos los correos. Revisá la configuración e intentá nuevamente.",
   );
 }
