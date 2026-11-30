@@ -245,39 +245,47 @@ export default function CartDrawer({
           </div>
         ) : (
           <>
-            <div className="cart-lines">
-              {items.map(({ item, quantity }) => (
-                <article className="cart-line" key={item.id}>
-                  <img src={"/assets/" + item.image} alt="" />
-                  <div className="cart-line-info">
-                    <strong>{item.name}</strong>
-                    <span>{formatPrice(item.price)} c/u</span>
-                    <div className="quantity-control" aria-label={"Cantidad de " + item.name}>
-                      <button type="button" onClick={() => onDecrement(item.id)} aria-label={"Quitar una unidad de " + item.name}>−</button>
-                      <span>{quantity}</span>
-                      <button type="button" onClick={() => onIncrement(item.id)} aria-label={"Agregar una unidad de " + item.name}>+</button>
-                    </div>
-                  </div>
-                  <strong className="cart-line-total">{formatPrice(item.price * quantity)}</strong>
-                </article>
-              ))}
-            </div>
-
             <form className="cart-checkout-form" onSubmit={confirmPurchase}>
+              <section className="cart-items-section" aria-labelledby="cart-items-heading">
+                <h3 className="cart-section-title" id="cart-items-heading">Detalle de tu pedido</h3>
+                <div className="cart-lines">
+                  {items.map(({ item, quantity }) => (
+                    <article className="cart-line" key={item.id}>
+                      <img src={"/assets/" + item.image} alt="" />
+                      <div className="cart-line-info">
+                        <strong>{item.name}</strong>
+                        <span>{formatPrice(item.price)} c/u</span>
+                        <div className="quantity-control" aria-label={"Cantidad de " + item.name}>
+                          <button type="button" onClick={() => onDecrement(item.id)} aria-label={"Quitar una unidad de " + item.name}>−</button>
+                          <span>{quantity}</span>
+                          <button type="button" onClick={() => onIncrement(item.id)} aria-label={"Agregar una unidad de " + item.name}>+</button>
+                        </div>
+                      </div>
+                      <strong className="cart-line-total">{formatPrice(item.price * quantity)}</strong>
+                    </article>
+                  ))}
+                </div>
+              </section>
+
               <div className="cart-summary">
                 <div className="cart-total-row"><span>Total del pedido</span><strong>{formatPrice(total)}</strong></div>
                 <p>El envío, si corresponde, se coordina por separado.</p>
               </div>
-              <label>Nombre y apellido<input name="customerName" autoComplete="name" required /></label>
-              <label>Correo electrónico<input name="customerEmail" type="email" autoComplete="email" required /></label>
-              <label>Teléfono<input name="customerPhone" type="tel" autoComplete="tel" minLength={8} required /></label>
-              <label>Modalidad
-                <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "delivery" | "pickup")}>
-                  <option value="delivery">Delivery</option>
-                  <option value="pickup">Retiro en el local</option>
-                </select>
-              </label>
-              {fulfillment === "delivery" && <label>Dirección de entrega<textarea name="address" rows={2} required placeholder="Calle, número, piso/departamento y localidad" /></label>}
+
+              <section className="cart-customer-section" aria-labelledby="cart-customer-heading">
+                <h3 className="cart-section-title" id="cart-customer-heading">Datos para completar el pedido</h3>
+                <label>Nombre y apellido<input name="customerName" autoComplete="name" required /></label>
+                <label>Correo electrónico<input name="customerEmail" type="email" autoComplete="email" required /></label>
+                <label>Teléfono<input name="customerPhone" type="tel" autoComplete="tel" minLength={8} required /></label>
+                <label>Modalidad
+                  <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "delivery" | "pickup")}>
+                    <option value="delivery">Delivery</option>
+                    <option value="pickup">Retiro en el local</option>
+                  </select>
+                </label>
+                {fulfillment === "delivery" && <label>Dirección de entrega<textarea name="address" rows={2} required placeholder="Calle, número, piso/departamento y localidad" /></label>}
+              </section>
+
               {error && <p className="form-error" role="alert">{error}</p>}
               <button className="button button-full" type="submit" disabled={submitting}>
                 {submitting ? "Generando comprobante…" : "Confirmar pedido y generar QR"}
