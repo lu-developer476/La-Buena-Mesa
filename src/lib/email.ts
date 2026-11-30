@@ -10,7 +10,7 @@ type NotificationEmail = {
 const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-const restaurantEmail = import.meta.env.VITE_RESTAURANT_EMAIL;
+const restaurantEmail = import.meta.env.VITE_RESTAURANT_EMAIL || import.meta.env.VITE_CONTACT_EMAIL;
 
 export async function sendNotificationEmails({
   customerEmail,
