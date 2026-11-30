@@ -21,7 +21,7 @@ export default function Menu({ onAddToCart }: MenuProps) {
       <div className="menu-section-intro">
         <span className="eyebrow">Cocina para compartir</span>
         <h2>La carta</h2>
-        <p>Platos principales, bebidas y algo dulce para cerrar la comida.</p>
+        
       </div>
 
       <div className="menu-filters" role="group" aria-label="Filtrar carta por categoría">
@@ -84,10 +84,6 @@ export default function Menu({ onAddToCart }: MenuProps) {
         ))}
       </div>
 
-      <p className="menu-disclaimer">
-        Carta de demostración: precios, recetas, porciones, alérgenos y disponibilidad son
-        ilustrativos. Deben confirmarse con el establecimiento antes de publicarse.
-      </p>
     </div>
   );
 }
