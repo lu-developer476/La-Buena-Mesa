@@ -1,159 +1,300 @@
-import { useState } from "react"
-import Menu from "./components/Menu"
-import CateringForm from "./components/CateringForm"
-import SuggestionForm from "./components/SuggestionForm"
+import { useEffect, useMemo, useState } from "react";
+import Menu from "./components/Menu";
+import CartDrawer from "./components/CartDrawer";
+import ReservationForm from "./components/ReservationForm";
+import CateringForm from "./components/CateringForm";
+import SuggestionForm from "./components/SuggestionForm";
+import { formatPrice, menuItems, type MenuItem } from "./data/menu";
+import type { CartLine } from "./components/CartDrawer";
 
-type SectionId = "menu" | "quienes-somos" | "contacto" | "ubicacion"
+type SectionId = "menu" | "quienes-somos" | "reservas" | "ubicacion" | "contacto";
 
 const navItems: { id: SectionId; label: string }[] = [
-  { id: "menu", label: "Menú" },
-  { id: "quienes-somos", label: "Quiénes somos" },
+  { id: "menu", label: "La carta" },
+  { id: "quienes-somos", label: "Nuestra cocina" },
+  { id: "reservas", label: "Reservas" },
+  { id: "ubicacion", label: "Cómo llegar" },
   { id: "contacto", label: "Contacto" },
-  { id: "ubicacion", label: "Visitanos" },
-]
+];
 
 export default function App() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState<SectionId>("menu")
+  const [activeSection, setActiveSection] = useState<SectionId>("menu");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [copyLabel, setCopyLabel] = useState("Copiar resumen del pedido");
 
-  const closeMenu = () => setMenuOpen(false)
+  const cartItems = useMemo<CartLine[]>(
+    () =>
+      Object.entries(cart)
+        .map(([id, quantity]) => ({
+          item: menuItems.find((product) => product.id === id),
+          quantity,
+        }))
+        .filter((line): line is CartLine => Boolean(line.item) && line.quantity > 0),
+    [cart],
+  );
 
-  const handleSectionChange = (section: SectionId) => {
-    setActiveSection(section)
-    closeMenu()
+  const cartCount = cartItems.reduce((count, line) => count + line.quantity, 0);
+  const cartTotal = cartItems.reduce(
+    (total, line) => total + line.item.price * line.quantity,
+    0,
+  );
+
+  useEffect(() => {
+    if (!cartOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCartOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [cartOpen]);
+
+  function handleSectionChange(section: SectionId) {
+    setActiveSection(section);
+    setMenuOpen(false);
+    setCartOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function addToCart(item: MenuItem) {
+    setCart((current) => ({ ...current, [item.id]: (current[item.id] ?? 0) + 1 }));
+    setCopyLabel("Copiar resumen del pedido");
+    setCartOpen(true);
+  }
+
+  function incrementItem(id: string) {
+    setCart((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
+  }
+
+  function decrementItem(id: string) {
+    setCart((current) => {
+      const quantity = current[id] ?? 0;
+      if (quantity <= 1) {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      }
+      return { ...current, [id]: quantity - 1 };
+    });
+  }
+
+  async function copyOrder() {
+    const lines = cartItems.map(
+      ({ item, quantity }) =>
+        quantity + " × " + item.name + " — " + formatPrice(item.price * quantity),
+    );
+    const summary = [
+      "Pedido orientativo — La Buena Mesa",
+      ...lines,
+      "Subtotal estimado: " + formatPrice(cartTotal),
+      "Este resumen no constituye una compra ni confirma disponibilidad.",
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopyLabel("Resumen copiado");
+    } catch {
+      setCopyLabel("No se pudo copiar");
+    }
   }
 
   return (
     <div className="app-shell">
+      <div className="announcement-bar">
+        Cocina cotidiana, platos para compartir <span aria-hidden="true">·</span> Palermo, Buenos Aires
+      </div>
+
       <header className="main-header">
-        <div className="brand-row">
-          <img src="/logo.png" height="64" width="64" alt="Logo de La Buena Mesa" />
-          <div className="brand-copy">
-            <h1>La Buena Mesa</h1>
-            <p className="tagline">Sabores caseros, cocina honesta y momentos para compartir</p>
-          </div>
-        </div>
+        <button
+          className="brand-button"
+          type="button"
+          onClick={() => handleSectionChange("menu")}
+          aria-label="Ir a la carta de La Buena Mesa"
+        >
+          <img src="/logo.png" width="54" height="54" alt="" />
+          <span className="brand-copy">
+            <strong>La Buena Mesa</strong>
+            <small>Sabores que reúnen</small>
+          </span>
+        </button>
 
-        <div className="menu-wrap">
-          <button
-            type="button"
-            className="hamburger-btn"
-            aria-label="Abrir menú de navegación"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            ☰
-          </button>
+        <button
+          type="button"
+          className="hamburger-btn"
+          aria-label={menuOpen ? "Cerrar navegación" : "Abrir navegación"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
 
-          <nav className={`site-nav ${menuOpen ? "open" : ""}`} aria-label="Navegación principal">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`site-nav-link ${activeSection === item.id ? "active" : ""}`}
-                onClick={() => handleSectionChange(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <nav className={"site-nav " + (menuOpen ? "open" : "")} aria-label="Navegación principal">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={activeSection === item.id ? "site-nav-link active" : "site-nav-link"}
+              aria-current={activeSection === item.id ? "page" : undefined}
+              onClick={() => handleSectionChange(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <button
+          className="cart-trigger"
+          type="button"
+          onClick={() => setCartOpen(true)}
+          aria-label={"Abrir pedido. " + cartCount + " productos"}
+        >
+          <span aria-hidden="true">▱</span>
+          <span>Mi pedido</span>
+          <b>{cartCount}</b>
+        </button>
       </header>
 
       <main>
         {activeSection === "menu" && (
-          <section id="menu" className="panel section-menu">
-            <h2>Bienvenidos</h2>
-            <p className="intro-copy">
-              En este espacio vas a encontrar platos caseros preparados con gran dedicación, bebidas
-              finamente seleccionadas y una experiencia pensada para que tu visita sea inolvidable.
-            </p>
-            <p className="hero-slogan">Tu mesa de todos los días, con sabores destacados.</p>
-
-            <div className="section-heading">
-              <span className="eyebrow">Nuestra carta</span>
-              <h2>Menú</h2>
-              <p>
-              </p>
+          <section className="page-section section-menu">
+            <div className="hero-banner">
+              <div className="hero-content">
+                <span className="eyebrow eyebrow-light">Cocina honesta · Momentos compartidos</span>
+                <h1>Sentate a la mesa.<br />Lo demás, lo ponemos nosotros.</h1>
+                <p>
+                  Platos clásicos, sabores conocidos y algo rico para cada momento.
+                  Descubrí nuestra carta.
+                </p>
+                <div className="hero-actions">
+                  <button
+                    className="button button-light"
+                    type="button"
+                    onClick={() => document.getElementById("menu-list")?.scrollIntoView({ behavior: "smooth" })}
+                  >
+                    Explorar la carta
+                  </button>
+                  <button
+                    className="button button-ghost-light"
+                    type="button"
+                    onClick={() => handleSectionChange("reservas")}
+                  >
+                    Reservar una mesa
+                  </button>
+                </div>
+              </div>
+              <div className="hero-side-note">
+                <span>La Buena Mesa</span>
+                <strong>Comer rico<br />también es<br />compartir.</strong>
+              </div>
             </div>
-            <Menu />
+
+            <div className="trust-strip" aria-label="Características de la propuesta">
+              <div><span aria-hidden="true">✳</span><strong>Platos clásicos</strong><small>Sabores de siempre</small></div>
+              <div><span aria-hidden="true">⌂</span><strong>Ambiente cercano</strong><small>Para venir y quedarse</small></div>
+              <div><span aria-hidden="true">♡</span><strong>Para compartir</strong><small>En cualquier ocasión</small></div>
+            </div>
+
+            <Menu onAddToCart={addToCart} />
           </section>
         )}
 
         {activeSection === "quienes-somos" && (
-          <section id="quienes-somos" className="panel section-quienes">
-            <h2>Quiénes somos</h2>
-            <p className="intro-copy">
-              La Buena Mesa nació con una idea clara y sincera: crear un lugar donde la comida vuelva a ser lo que siempre debió ser, abundante, auténtica y hecha con dedicación.
-            </p>
-            <p>
-              Inspirados en recetas tradicionales que pasan de generación en generación, empezamos este camino con la convicción de que los mejores momentos siempre ocurren alrededor de una mesa bien servida.
-            </p>
-            <p>
-              Desde nuestros primeros días elegimos trabajar con ingredientes frescos, respetar los sabores de siempre y preparar cada plato con el mismo cuidado que tendría una cocina familiar.
-            </p>
-            <p>
-              Con el paso del tiempo, La Buena Mesa fue consolidando su lugar en el mercado local y en la mesa de quienes nos visitan para almuerzos familiares, cenas especiales, celebraciones y encuentros corporativos.
-            </p>
-            <p>
-              Hoy seguimos creciendo con la misma convicción que nos impulsó desde el primer día: que cada visita a La Buena Mesa sea más que una comida y se convierta en un momento memorable.
-            </p>
+          <section className="page-section story-section">
+            <div className="story-image">
+              <img src="/assets/pasta-casera.jpg" alt="Plato de pasta casera servido en mesa" loading="lazy" />
+            </div>
+            <div className="story-copy">
+              <span className="eyebrow">Nuestra manera de cocinar</span>
+              <h1>Una buena mesa empieza mucho antes del primer plato.</h1>
+              <p>
+                La Buena Mesa propone una cocina cercana, inspirada en esos platos que invitan
+                a bajar el ritmo y disfrutar el momento. Una carta con clásicos, opciones para
+                compartir y sabores que se sienten familiares.
+              </p>
+              <p>
+                Nos gusta la mesa larga, la charla sin apuro y la comida que reúne. Por eso
+                nuestra propuesta combina platos principales, bebidas y postres en una
+                experiencia simple: elegir algo rico y disfrutarlo.
+              </p>
+              <button className="button" type="button" onClick={() => handleSectionChange("menu")}>
+                Conocer la carta
+              </button>
+            </div>
+          </section>
+        )}
+
+        {activeSection === "reservas" && (
+          <section className="page-section reservation-section">
+            <ReservationForm />
           </section>
         )}
 
         {activeSection === "ubicacion" && (
-          <section id="ubicacion" className="panel section-ubicacion">
-            <span className="eyebrow">Te esperamos</span>
-            <h2>Horarios y ubicación</h2>
-            <p className="intro-copy">
-              Vení a disfrutar de nuestros platos en un ambiente cálido. Estamos en Palermo, Ciudad Autónoma de Buenos Aires.
-            </p>
-            <div className="visit-grid">
-              <article className="visit-card">
-                <h3>🕒 Horarios de atención</h3>
+          <section className="page-section location-section">
+            <div className="section-heading">
+              <span className="eyebrow">Te esperamos</span>
+              <h1>Encontranos en Palermo</h1>
+              <p>La ubicación publicada es referencial. La dirección exacta debe confirmarse antes de una visita.</p>
+            </div>
+            <div className="location-grid">
+              <article className="info-card">
+                <span className="info-icon" aria-hidden="true">⌖</span>
+                <h2>Ubicación</h2>
+                <p>Palermo, Ciudad Autónoma de Buenos Aires.</p>
+                <p className="subtle-copy">Dirección comercial exacta: pendiente de confirmar.</p>
+                <a
+                  className="text-link"
+                  href="https://www.google.com/maps/search/?api=1&query=Palermo%2C%20Buenos%20Aires%2C%20Argentina"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Explorar el barrio en Google Maps ↗
+                </a>
+              </article>
+              <article className="info-card">
+                <span className="info-icon" aria-hidden="true">◷</span>
+                <h2>Horarios de atención</h2>
                 <ul className="hours-list">
                   <li><span>Lunes a jueves</span><strong>12:00–15:00 · 19:00–23:00</strong></li>
                   <li><span>Viernes y sábado</span><strong>12:00–16:00 · 19:00–00:00</strong></li>
                   <li><span>Domingos</span><strong>12:00–16:00 · 19:00–22:30</strong></li>
                 </ul>
-                <p className="hours-note">Consultá nuestros horarios antes de visitarnos para organizar tu próxima comida con tranquilidad.</p>
+                <p className="subtle-copy">Horarios de referencia heredados del sitio; confirmar antes de visitarnos.</p>
               </article>
-              <article className="visit-card">
-                <h3>📍 Encontranos</h3>
-                <p>Palermo, Buenos Aires, Argentina</p>
-                <div className="map-frame">
-                  <iframe
-                    title="Mapa de ubicación de La Buena Mesa en Palermo, Buenos Aires"
-                    src="https://maps.google.com/maps?q=Palermo%2C%20Buenos%20Aires%2C%20Argentina&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
-                </div>
-                <a className="map-link" href="https://www.google.com/maps/search/?api=1&query=Palermo%2C%20Buenos%20Aires%2C%20Argentina" target="_blank" rel="noreferrer">
-                  Abrir en Google Maps ↗
-                </a>
-              </article>
+            </div>
+            <div className="map-frame">
+              <iframe
+                title="Mapa referencial de Palermo, Buenos Aires"
+                src="https://maps.google.com/maps?q=Palermo%2C%20Buenos%20Aires%2C%20Argentina&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
             </div>
           </section>
         )}
 
         {activeSection === "contacto" && (
-          <section id="contacto" className="panel section-contacto">
-            <h2>Contacto</h2>
-            <p className="intro-copy">
-              Queremos escucharte. Ponete en contacto con nosotros para consultar nuestros servicios o dejarnos tus sugerencias.
-            </p>
+          <section className="page-section contact-section">
+            <div className="section-heading">
+              <span className="eyebrow">Hablemos</span>
+              <h1>Estamos para escucharte.</h1>
+              <p>Prepará una consulta de catering o compartí una sugerencia. El envío real se habilitará al conectar el backend.</p>
+            </div>
             <div className="contact-grid">
               <article className="contact-card">
-                <h3>Catering</h3>
-                <p>Contanos tu idea, te armamos esa propuesta soñada y a tu medida.</p>
+                <span className="info-icon" aria-hidden="true">✳</span>
+                <h2>Catering y eventos</h2>
+                <p>Contanos qué estás organizando y qué tipo de servicio tenés en mente.</p>
                 <CateringForm />
               </article>
-
               <article className="contact-card">
-                <h3>Sugerencias</h3>
-                <p>Tu opinión nos ayuda a mejorar cada día.</p>
+                <span className="info-icon" aria-hidden="true">♡</span>
+                <h2>Sugerencias</h2>
+                <p>Tu opinión puede ayudarnos a mejorar la experiencia.</p>
                 <SuggestionForm />
               </article>
             </div>
@@ -161,11 +302,26 @@ export default function App() {
         )}
       </main>
 
-      <footer>
-        <div className="footer-copy">
-          <span className="text-cyber-gold">©</span> {new Date().getFullYear()} Todos los derechos reservados • Built with React.js & TypeScript • UX/UI Interface • Deployed on Vercel ®
+      <footer className="site-footer">
+        <div className="footer-brand">
+          <strong>La Buena Mesa</strong>
+          <span>Sabores que reúnen.</span>
         </div>
+        <p>Palermo · Buenos Aires, Argentina</p>
+        <small>© {new Date().getFullYear()} La Buena Mesa. Sitio de demostración.</small>
       </footer>
+
+      {cartOpen && (
+        <CartDrawer
+          items={cartItems}
+          total={cartTotal}
+          onClose={() => setCartOpen(false)}
+          onIncrement={incrementItem}
+          onDecrement={decrementItem}
+          onCopyOrder={copyOrder}
+          copyLabel={copyLabel}
+        />
+      )}
     </div>
-  )
+  );
 }

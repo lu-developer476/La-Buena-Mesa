@@ -1,56 +1,35 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState } from "react";
+import { formatPrice, menuCategories, menuItems, type MenuCategory, type MenuItem } from "../data/menu";
 
-type Category = "Todos" | "Principales" | "Bebidas" | "Postres"
+type MenuProps = {
+  onAddToCart: (item: MenuItem) => void;
+};
 
-const items: { image: string; category: Exclude<Category, "Todos"> }[] = [
-  { image: "bife-parrilla.jpg", category: "Principales" },
-  { image: "milanesa-napolitana.jpg", category: "Principales" },
-  { image: "pasta-casera.jpg", category: "Principales" },
-  { image: "risotto-hongos.jpg", category: "Principales" },
-  { image: "ensalada-cesar.jpg", category: "Principales" },
-  { image: "pollo-limon.jpg", category: "Principales" },
-  { image: "hamburguesa-gourmet.jpg", category: "Principales" },
-  { image: "tacos-carne.jpg", category: "Principales" },
-  { image: "pizza-artesanal.jpg", category: "Principales" },
-  { image: "salmon-grillado.jpg", category: "Principales" },
-  { image: "vino-tinto.jpg", category: "Bebidas" },
-  { image: "vino-blanco.jpg", category: "Bebidas" },
-  { image: "cerveza-artesanal.jpg", category: "Bebidas" },
-  { image: "limonada.jpg", category: "Bebidas" },
-  { image: "agua-saborizada.jpg", category: "Bebidas" },
-  { image: "flan-caramelo.jpg", category: "Postres" },
-  { image: "tiramisu.jpg", category: "Postres" },
-  { image: "cheesecake-frutos.jpg", category: "Postres" },
-  { image: "helado-artesanal.jpg", category: "Postres" },
-  { image: "brownie-chocolate.jpg", category: "Postres" },
-]
+export default function Menu({ onAddToCart }: MenuProps) {
+  const [selectedCategory, setSelectedCategory] = useState<"Todos" | MenuCategory>("Todos");
 
-const categories: Category[] = ["Todos", "Principales", "Bebidas", "Postres"]
-
-const prettyName = (fileName: string) =>
-  fileName
-    .replace(".jpg", "")
-    .split("-")
-    .join(" ")
-    .replace(/\b\w/g, (char) => char.toUpperCase())
-
-export default function Menu() {
-  const [selectedCategory, setSelectedCategory] = useState<Category>("Todos")
   const filteredItems = useMemo(
-    () => selectedCategory === "Todos"
-      ? items
-      : items.filter((item) => item.category === selectedCategory),
+    () =>
+      selectedCategory === "Todos"
+        ? menuItems
+        : menuItems.filter((item) => item.category === selectedCategory),
     [selectedCategory],
-  )
+  );
 
   return (
-    <div className="menu-content">
-      <div className="menu-filters" role="group" aria-label="Filtrar menú por categoría">
-        {categories.map((category) => (
+    <div className="menu-content" id="menu-list">
+      <div className="menu-section-intro">
+        <span className="eyebrow">Cocina para compartir</span>
+        <h2>La carta</h2>
+        <p>Platos principales, bebidas y algo dulce para cerrar la comida.</p>
+      </div>
+
+      <div className="menu-filters" role="group" aria-label="Filtrar carta por categoría">
+        {menuCategories.map((category) => (
           <button
             key={category}
             type="button"
-            className={`filter-btn ${selectedCategory === category ? "active" : ""}`}
+            className={selectedCategory === category ? "filter-btn active" : "filter-btn"}
             aria-pressed={selectedCategory === category}
             onClick={() => setSelectedCategory(category)}
           >
@@ -58,18 +37,57 @@ export default function Menu() {
           </button>
         ))}
       </div>
+
       <p className="menu-result-count" aria-live="polite">
-        {filteredItems.length} {filteredItems.length === 1 ? "producto" : "productos"}
+        {filteredItems.length} {filteredItems.length === 1 ? "opción" : "opciones"}
       </p>
+
       <div className="menu-grid">
-        {filteredItems.map(({ image, category }) => (
-          <article className="menu-card" key={image}>
-            <img src={`/assets/${image}`} alt={prettyName(image)} loading="lazy" />
-            <p>{prettyName(image)}</p>
-            <span className="menu-category">{category}</span>
+        {filteredItems.map((item) => (
+          <article className="menu-card" key={item.id}>
+            <div className="menu-image-wrap">
+              <img
+                src={"/assets/" + item.image}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+              />
+              {item.featured && <span className="menu-ribbon">Favorito de la casa</span>}
+            </div>
+
+            <div className="menu-card-body">
+              <div className="menu-card-heading">
+                <h3>{item.name}</h3>
+                <span className="menu-category">{item.category}</span>
+              </div>
+              <p className="menu-description">{item.description}</p>
+              <p className="menu-details">{item.portion}</p>
+              <p className="menu-allergens">
+                {item.allergens.length > 0
+                  ? "Alérgenos orientativos: " + item.allergens.join(", ")
+                  : "Sin alérgenos declarados en esta ficha de muestra"}
+              </p>
+
+              <div className="menu-card-footer">
+                <strong className="menu-price">{formatPrice(item.price)}</strong>
+                <button
+                  className="button button-small"
+                  type="button"
+                  onClick={() => onAddToCart(item)}
+                  aria-label={"Agregar " + item.name + " al pedido"}
+                >
+                  Agregar +
+                </button>
+              </div>
+            </div>
           </article>
         ))}
       </div>
+
+      <p className="menu-disclaimer">
+        Carta de demostración: precios, recetas, porciones, alérgenos y disponibilidad son
+        ilustrativos. Deben confirmarse con el establecimiento antes de publicarse.
+      </p>
     </div>
-  )
+  );
 }

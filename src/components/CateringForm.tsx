@@ -1,24 +1,41 @@
-import { FormEvent, useState } from "react"
+import { FormEvent, useState } from "react";
 
 export default function CateringForm() {
-  const [sent, setSent] = useState(false)
+  const [prepared, setPrepared] = useState(false);
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setSent(true)
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPrepared(true);
   }
 
-  if (sent) {
-    return <p className="form-message">☑ Solicitud enviada, muchas gracias por elegirnos. Te contactaremos pronto.</p>
+  if (prepared) {
+    return (
+      <p className="form-feedback" role="status">
+        Los datos están completos, pero todavía no se enviaron. La recepción de consultas se
+        conectará al backend en la siguiente etapa.
+      </p>
+    );
   }
 
   return (
     <form className="site-form" onSubmit={submit}>
-      <input placeholder="Nombre" required />
-      <input type="email" placeholder="Email" required />
-      <input type="number" placeholder="Personas" min={1} required />
-      <textarea placeholder="Detalles" rows={4} />
-      <button type="submit">Enviar</button>
+      <label>
+        Nombre
+        <input name="name" autoComplete="name" placeholder="Tu nombre" required />
+      </label>
+      <label>
+        Email
+        <input name="email" type="email" autoComplete="email" placeholder="tu@email.com" required />
+      </label>
+      <label>
+        Cantidad de personas
+        <input name="guests" type="number" min={1} max={1000} placeholder="Ej. 40" required />
+      </label>
+      <label>
+        Detalles del evento
+        <textarea name="details" rows={4} placeholder="Fecha, lugar y tipo de evento" required />
+      </label>
+      <button className="button button-full" type="submit">Preparar consulta</button>
     </form>
-  )
+  );
 }
