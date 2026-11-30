@@ -6,6 +6,7 @@ import CateringForm from "./components/CateringForm";
 import SuggestionForm from "./components/SuggestionForm";
 import { formatPrice, menuItems, type MenuItem } from "./data/menu";
 import type { CartLine } from "./components/CartDrawer";
+import { sendNotificationEmails } from "./lib/email";
 
 type SectionId = "menu" | "quienes-somos" | "reservas" | "ubicacion" | "contacto";
 
@@ -22,7 +23,6 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [copyLabel, setCopyLabel] = useState("Copiar resumen del pedido");
 
   const cartItems = useMemo<CartLine[]>(
     () =>
@@ -59,7 +59,6 @@ export default function App() {
 
   function addToCart(item: MenuItem) {
     setCart((current) => ({ ...current, [item.id]: (current[item.id] ?? 0) + 1 }));
-    setCopyLabel("Copiar resumen del pedido");
     setCartOpen(true);
   }
 
@@ -79,23 +78,34 @@ export default function App() {
     });
   }
 
-  async function copyOrder() {
-    const lines = cartItems.map(
-      ({ item, quantity }) =>
-        quantity + " × " + item.name + " — " + formatPrice(item.price * quantity),
-    );
-    const summary = [
-      "Pedido orientativo — La Buena Mesa",
-      ...lines,
-      "Subtotal estimado: " + formatPrice(cartTotal),
-      "Este resumen no constituye una compra ni confirma disponibilidad.",
-    ].join("\n");
-
+  async function notifyOrder(order: {
+    code: string; createdAt: string; customerName: string; customerEmail: string;
+    customerPhone: string; fulfillment: "delivery" | "pickup"; address: string;
+    items: Array<{ name: string; quantity: number; unitPrice: number; lineTotal: number }>;
+    total: number;
+  }) {
+    setCart({});
+    const message = [
+      "Pedido confirmado — La Buena Mesa",
+      "Código: " + order.code,
+      "Cliente: " + order.customerName,
+      "Email: " + order.customerEmail,
+      "Teléfono: " + order.customerPhone,
+      "Modalidad: " + (order.fulfillment === "delivery" ? "Delivery" : "Retiro en el local"),
+      "Dirección: " + order.address,
+      ...order.items.map((line) => line.quantity + " × " + line.name + " — " + formatPrice(line.lineTotal)),
+      "Total: " + formatPrice(order.total),
+    ].join("\\n");
     try {
-      await navigator.clipboard.writeText(summary);
-      setCopyLabel("Resumen copiado");
+      await sendNotificationEmails({
+        customerEmail: order.customerEmail,
+        customerName: order.customerName,
+        subject: "Pedido " + order.code + " — La Buena Mesa",
+        message,
+      });
+      return true;
     } catch {
-      setCopyLabel("No se pudo copiar");
+      return false;
     }
   }
 
@@ -237,7 +247,7 @@ export default function App() {
             <div className="section-heading">
               <span className="eyebrow">Te esperamos</span>
               <h1>Encontranos en Palermo</h1>
-              <p>La ubicación publicada es referencial. La dirección exacta debe confirmarse antes de una visita.</p>
+              <p>La dirección exacta se comunica una vez realizada la reserva</p>
             </div>
             <div className="location-grid">
               <article className="info-card">
@@ -282,7 +292,7 @@ export default function App() {
             <div className="section-heading">
               <span className="eyebrow">Hablemos</span>
               <h1>Estamos para escucharte.</h1>
-              <p>Prepará una consulta de catering o compartí una sugerencia. El envío real se habilitará al conectar el backend.</p>
+              <p>Realizanos tu consulta de catering o compartinos una sugerencia.</p>
             </div>
             <div className="contact-grid">
               <article className="contact-card">
@@ -308,7 +318,7 @@ export default function App() {
           <span>Sabores que reúnen.</span>
         </div>
         <p>Palermo · Buenos Aires, Argentina</p>
-        <small>© {new Date().getFullYear()} La Buena Mesa. Sitio de demostración.</small>
+        <small>© 2026 La Buena Mesa. Todos los derechos reservados.</small>
       </footer>
 
       {cartOpen && (
@@ -318,8 +328,7 @@ export default function App() {
           onClose={() => setCartOpen(false)}
           onIncrement={incrementItem}
           onDecrement={decrementItem}
-          onCopyOrder={copyOrder}
-          copyLabel={copyLabel}
+          onConfirmOrder={notifyOrder}
         />
       )}
     </div>

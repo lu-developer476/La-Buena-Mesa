@@ -1,9 +1,22 @@
-import { useEffect, useRef } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { formatPrice, type MenuItem } from "../data/menu";
 
 export type CartLine = {
   item: MenuItem;
   quantity: number;
+};
+
+type OrderDetails = {
+  code: string;
+  createdAt: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  fulfillment: "delivery" | "pickup";
+  address: string;
+  items: Array<{ name: string; quantity: number; unitPrice: number; lineTotal: number }>;
+  total: number;
 };
 
 type CartDrawerProps = {
@@ -12,8 +25,7 @@ type CartDrawerProps = {
   onClose: () => void;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
-  onCopyOrder: () => void;
-  copyLabel: string;
+  onConfirmOrder: (order: OrderDetails) => Promise<boolean>;
 };
 
 export default function CartDrawer({
@@ -22,11 +34,15 @@ export default function CartDrawer({
   onClose,
   onIncrement,
   onDecrement,
-  onCopyOrder,
-  copyLabel,
+  onConfirmOrder,
 }: CartDrawerProps) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [order, setOrder] = useState<OrderDetails | null>(null);
+  const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">("delivery");
+  const [submitting, setSubmitting] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<"sent" | "failed" | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -38,34 +54,28 @@ export default function CartDrawer({
         onClose();
         return;
       }
-
       if (event.key !== "Tab") return;
-
       const dialog = dialogRef.current;
       if (!dialog) return;
-
       const focusable = Array.from(
         dialog.querySelectorAll<HTMLElement>(
           'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
-      ).filter((element) => element.getAttribute("aria-hidden") !== "true");
-
+      );
       if (focusable.length === 0) {
         event.preventDefault();
         return;
       }
-
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      const activeElement = document.activeElement;
-
-      if (!dialog.contains(activeElement)) {
+      const active = document.activeElement;
+      if (!dialog.contains(active)) {
         event.preventDefault();
         first.focus();
-      } else if (event.shiftKey && activeElement === first) {
+      } else if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first.focus();
       }
@@ -78,45 +88,98 @@ export default function CartDrawer({
     };
   }, [onClose]);
 
+  async function confirmPurchase(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    setSubmitting(true);
+    setError("");
+
+    const data = new FormData(form);
+    const now = new Date();
+    const code = "LBM-" + now.toISOString().slice(0, 10).replace(/-/g, "") + "-" +
+      Math.random().toString(36).slice(2, 8).toUpperCase();
+    const orderDetails: OrderDetails = {
+      code,
+      createdAt: now.toISOString(),
+      customerName: String(data.get("customerName") ?? ""),
+      customerEmail: String(data.get("customerEmail") ?? ""),
+      customerPhone: String(data.get("customerPhone") ?? ""),
+      fulfillment,
+      address: fulfillment === "delivery" ? String(data.get("address") ?? "") : "Retiro en el local",
+      items: items.map(({ item, quantity }) => ({
+        name: item.name,
+        quantity,
+        unitPrice: item.price,
+        lineTotal: item.price * quantity,
+      })),
+      total,
+    };
+
+    try {
+      localStorage.setItem("la-buena-mesa-order-" + code, JSON.stringify(orderDetails));
+      setOrder(orderDetails);
+      const notified = await onConfirmOrder(orderDetails);
+      setEmailStatus(notified ? "sent" : "failed");
+    } catch {
+      setOrder(orderDetails);
+      setEmailStatus("failed");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const qrValue = order ? JSON.stringify({
+    restaurant: "La Buena Mesa",
+    code: order.code,
+    createdAt: order.createdAt,
+    customer: order.customerName,
+    email: order.customerEmail,
+    phone: order.customerPhone,
+    fulfillment: order.fulfillment,
+    address: order.address,
+    items: order.items,
+    totalARS: order.total,
+  }) : "";
+
   return (
     <div className="drawer-backdrop" role="presentation">
-      <button
-        className="drawer-dismiss"
-        type="button"
-        aria-label="Cerrar pedido"
-        onClick={onClose}
-      />
-      <aside
-        ref={dialogRef}
-        className="cart-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cart-title"
-      >
+      <button className="drawer-dismiss" type="button" aria-label="Cerrar pedido" onClick={onClose} />
+      <aside ref={dialogRef} className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div className="drawer-header">
           <div>
-            <span className="eyebrow">Tu selección</span>
-            <h2 id="cart-title">Mi pedido</h2>
+            <span className="eyebrow">{order ? "Comprobante de compra" : "Tu selección"}</span>
+            <h2 id="cart-title">{order ? "Pedido confirmado" : "Mi pedido"}</h2>
           </div>
-          <button
-            ref={closeButtonRef}
-            className="icon-button"
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-          >
-            ×
-          </button>
+          <button ref={closeButtonRef} className="icon-button" type="button" onClick={onClose} aria-label="Cerrar">×</button>
         </div>
 
-        {items.length === 0 ? (
+        {order ? (
+          <div className="order-confirmation">
+            <p className="order-confirmation-lead">Presentá este QR al recibir el delivery o al retirar tu pedido en el local.</p>
+            <div className="order-qr"><QRCodeSVG value={qrValue} size={220} level="M" includeMargin /></div>
+            <strong className="order-code">{order.code}</strong>
+            <p className="order-email-status" role="status">
+              {emailStatus === "sent"
+                ? "Avisamos al restaurante y enviamos una copia a tu correo."
+                : "El QR quedó generado en este dispositivo, pero no pudimos enviar los correos. Mostrá el código al local y guardá esta pantalla."}
+            </p>
+            <div className="order-receipt">
+              {order.items.map((line) => (
+                <div key={line.name}><span>{line.quantity} × {line.name}</span><strong>{formatPrice(line.lineTotal)}</strong></div>
+              ))}
+              <div className="order-receipt-total"><span>Total</span><strong>{formatPrice(order.total)}</strong></div>
+              <p>{order.fulfillment === "delivery" ? "Delivery: " + order.address : "Retiro en el local"}</p>
+              <p>Cliente: {order.customerName} · {order.customerPhone}</p>
+            </div>
+            <button className="button button-full" type="button" onClick={() => window.print()}>Imprimir comprobante</button>
+            <p className="cart-checkout-note">Este QR contiene la información del pedido, pero no es una validación antifraude ni acredita un pago. Conservá este comprobante hasta recibirlo.</p>
+          </div>
+        ) : items.length === 0 ? (
           <div className="cart-empty">
             <span aria-hidden="true">🥣</span>
-            <h3>Tu pedido está vacío</h3>
-            <p>Sumá platos de la carta para verlos acá.</p>
-            <button className="button" type="button" onClick={onClose}>
-              Volver a la carta
-            </button>
+            <h3>Sin pedidos</h3>
+            <button className="button" type="button" onClick={onClose}>Volver a la carta</button>
           </div>
         ) : (
           <>
@@ -128,21 +191,9 @@ export default function CartDrawer({
                     <strong>{item.name}</strong>
                     <span>{formatPrice(item.price)} c/u</span>
                     <div className="quantity-control" aria-label={"Cantidad de " + item.name}>
-                      <button
-                        type="button"
-                        onClick={() => onDecrement(item.id)}
-                        aria-label={"Quitar una unidad de " + item.name}
-                      >
-                        −
-                      </button>
+                      <button type="button" onClick={() => onDecrement(item.id)} aria-label={"Quitar una unidad de " + item.name}>−</button>
                       <span>{quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => onIncrement(item.id)}
-                        aria-label={"Agregar una unidad de " + item.name}
-                      >
-                        +
-                      </button>
+                      <button type="button" onClick={() => onIncrement(item.id)} aria-label={"Agregar una unidad de " + item.name}>+</button>
                     </div>
                   </div>
                   <strong className="cart-line-total">{formatPrice(item.price * quantity)}</strong>
@@ -150,20 +201,27 @@ export default function CartDrawer({
               ))}
             </div>
 
-            <div className="cart-summary">
-              <div className="cart-total-row">
-                <span>Subtotal estimado</span>
-                <strong>{formatPrice(total)}</strong>
+            <form className="cart-checkout-form" onSubmit={confirmPurchase}>
+              <div className="cart-summary">
+                <div className="cart-total-row"><span>Total del pedido</span><strong>{formatPrice(total)}</strong></div>
+                <p>El envío, si corresponde, se coordina por separado.</p>
               </div>
-              <p>El total no incluye envío. La disponibilidad y el precio final deben confirmarse.</p>
-              <button className="button button-full" type="button" onClick={onCopyOrder}>
-                {copyLabel}
+              <label>Nombre y apellido<input name="customerName" autoComplete="name" required /></label>
+              <label>Correo electrónico<input name="customerEmail" type="email" autoComplete="email" required /></label>
+              <label>Teléfono<input name="customerPhone" type="tel" autoComplete="tel" minLength={8} required /></label>
+              <label>Modalidad
+                <select value={fulfillment} onChange={(event) => setFulfillment(event.target.value as "delivery" | "pickup")}>
+                  <option value="delivery">Delivery</option>
+                  <option value="pickup">Retiro en el local</option>
+                </select>
+              </label>
+              {fulfillment === "delivery" && <label>Dirección de entrega<textarea name="address" rows={2} required placeholder="Calle, número, piso/departamento y localidad" /></label>}
+              {error && <p className="form-error" role="alert">{error}</p>}
+              <button className="button button-full" type="submit" disabled={submitting}>
+                {submitting ? "Generando comprobante…" : "Confirmar pedido y generar QR"}
               </button>
-              <p className="cart-checkout-note">
-                El envío del pedido y el pago online se habilitarán al conectar el backend en la
-                siguiente etapa. Copiar el resumen no genera una compra ni una reserva.
-              </p>
-            </div>
+              <p className="cart-checkout-note">La confirmación genera un comprobante QR. No se procesa ningún pago online.</p>
+            </form>
           </>
         )}
       </aside>
