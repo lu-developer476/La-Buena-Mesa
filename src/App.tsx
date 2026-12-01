@@ -216,7 +216,7 @@ export default function App() {
             </div>
 
             <div className="trust-strip" aria-label="Características de la propuesta">
-              <div><span aria-hidden="true">✳</span><strong>Platos clásicos</strong><small>Sabores de siempre</small></div>
+              <div><span aria-hidden="true">✳︎</span><strong>Platos clásicos</strong><small>Sabores de siempre</small></div>
               <div><span aria-hidden="true">⌂</span><strong>Ambiente cercano</strong><small>Para venir y quedarse</small></div>
               <div><span aria-hidden="true">♡</span><strong>Para compartir</strong><small>En cualquier ocasión</small></div>
             </div>
