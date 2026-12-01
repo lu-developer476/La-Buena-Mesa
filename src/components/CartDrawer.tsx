@@ -252,7 +252,7 @@ export default function CartDrawer({
                   </div>
                 ))}
                 <div className="order-receipt-total">
-                  <span>Total del pedido</span>
+                  <span>Total</span>
                   <strong>{formatPrice(order.total)}</strong>
                 </div>
 
@@ -338,7 +338,7 @@ export default function CartDrawer({
           <>
             <form className="cart-checkout-form" onSubmit={confirmPurchase}>
               <section className="cart-items-section" aria-labelledby="cart-items-heading">
-                <h3 className="cart-section-title" id="cart-items-heading">Detalle de tu pedido</h3>
+                <h3 className="cart-section-title" id="cart-items-heading">Detalle</h3>
                 <div className="cart-lines">
                   {items.map(({ item, quantity }) => (
                     <article className="cart-line" key={item.id}>
@@ -359,12 +359,12 @@ export default function CartDrawer({
               </section>
 
               <div className="cart-summary">
-                <div className="cart-total-row"><span>Total del pedido</span><strong>{formatPrice(total)}</strong></div>
+                <div className="cart-total-row"><span>Total</span><strong>{formatPrice(total)}</strong></div>
                 <p>El envío, si corresponde, se coordina por separado.</p>
               </div>
 
               <section className="cart-customer-section" aria-labelledby="cart-customer-heading">
-                <h3 className="cart-section-title" id="cart-customer-heading">Datos para completar el pedido</h3>
+                <h3 className="cart-section-title" id="cart-customer-heading">Información de contacto</h3>
                 <label>Nombre y apellido<input name="customerName" autoComplete="name" required /></label>
                 <label>Correo electrónico<input name="customerEmail" type="email" autoComplete="email" required /></label>
                 <label>Teléfono<input name="customerPhone" type="tel" autoComplete="tel" minLength={8} required /></label>
