@@ -222,27 +222,72 @@ export default function CartDrawer({
 
         {order ? (
           <div className="order-confirmation">
-            <p className="order-confirmation-lead">Presentá este QR al recibir el delivery o al retirar tu pedido en el local.</p>
-            <div className="order-qr" ref={qrContainerRef}><QRCodeSVG value={qrValue} size={220} level="M" includeMargin /></div>
-            <button className="button button-full" type="button" onClick={downloadQr}>Descargar QR</button>
-            {qrDownloadStatus && <p className="order-email-status" role="status">{qrDownloadStatus}</p>}
-            <strong className="order-code">{order.code}</strong>
-            <p className="order-email-status" role="status">
-              {emailStatus === "sent"
-                ? "Avisamos al restaurante y enviamos una copia a tu correo."
-                : "El QR quedó generado en este dispositivo, pero no pudimos enviar los correos. Mostrá el código al local y guardá esta pantalla."}
-            </p>
-            <div className="order-receipt">
-              {order.items.map((line) => (
-                <div key={line.name}><span>{line.quantity} × {line.name}</span><strong>{formatPrice(line.lineTotal)}</strong></div>
-              ))}
-              <div className="order-receipt-total"><span>Total</span><strong>{formatPrice(order.total)}</strong></div>
-              <p>{order.fulfillment === "delivery" ? "Delivery: " + order.address : "Retiro en el local"}</p>
-              <p>Medio de pago: {order.paymentMethod}</p>
-              <p>Cliente: {order.customerName} · {order.customerPhone}</p>
+            <section className="print-receipt" aria-label="Comprobante de pedido">
+              <header className="print-receipt-header">
+                <span className="print-brand">La Buena Mesa</span>
+                <h1>Comprobante de pedido</h1>
+                <strong className="order-code">{order.code}</strong>
+                <p>
+                  {new Intl.DateTimeFormat("es-AR", {
+                    dateStyle: "long",
+                    timeStyle: "short",
+                  }).format(new Date(order.createdAt))}
+                </p>
+              </header>
+
+              <p className="order-confirmation-lead">
+                Presentá este QR al recibir el delivery o al retirar tu pedido en el local.
+              </p>
+
+              <div className="order-qr" ref={qrContainerRef}>
+                <QRCodeSVG value={qrValue} size={220} level="M" includeMargin />
+              </div>
+
+              <div className="order-receipt">
+                <h3>Detalle de la compra</h3>
+                {order.items.map((line) => (
+                  <div className="order-receipt-line" key={line.name}>
+                    <span>{line.quantity} × {line.name}</span>
+                    <strong>{formatPrice(line.lineTotal)}</strong>
+                  </div>
+                ))}
+                <div className="order-receipt-total">
+                  <span>Total del pedido</span>
+                  <strong>{formatPrice(order.total)}</strong>
+                </div>
+
+                <div className="order-receipt-group">
+                  <h4>Datos del cliente</h4>
+                  <p>{order.customerName}</p>
+                  <p>{order.customerEmail}</p>
+                  <p>{order.customerPhone}</p>
+                </div>
+
+                <div className="order-receipt-group">
+                  <h4>Entrega y pago</h4>
+                  <p>{order.fulfillment === "delivery" ? "Delivery · " + order.address : "Retiro en el local"}</p>
+                  <p>Medio de pago: {order.paymentMethod}</p>
+                </div>
+              </div>
+
+              <p className="print-disclaimer">
+                Este comprobante identifica el pedido, pero no acredita que el pago haya sido realizado.
+              </p>
+            </section>
+
+            <div className="order-screen-actions">
+              <button className="button button-full" type="button" onClick={downloadQr}>Descargar QR</button>
+              {qrDownloadStatus && <p className="order-email-status" role="status">{qrDownloadStatus}</p>}
+              <p className="order-email-status" role="status">
+                {emailStatus === "sent"
+                  ? "Avisamos al restaurante y enviamos una copia a tu correo."
+                  : "El QR quedó generado en este dispositivo, pero no pudimos enviar los correos. Mostrá el código al local y guardá esta pantalla."}
+              </p>
+              <button className="button button-full" type="button" onClick={() => window.print()}>Imprimir comprobante</button>
+              <p className="cart-checkout-note">
+                El QR no es una validación antifraude ni acredita un pago. Conservá este comprobante hasta recibirlo.
+              </p>
             </div>
-            <button className="button button-full" type="button" onClick={() => window.print()}>Imprimir comprobante</button>
-            <p className="cart-checkout-note">Este QR contiene la información del pedido, pero no es una validación antifraude ni acredita un pago. Conservá este comprobante hasta recibirlo.</p>
           </div>
         ) : items.length === 0 ? (
           <div className="cart-empty">

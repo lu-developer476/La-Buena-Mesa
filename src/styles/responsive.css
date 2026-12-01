@@ -249,3 +249,118 @@ a { color: inherit; }
 .order-receipt-total { padding-top: 9px; border-top: 1px solid var(--color-border); color: var(--color-green); font-size: 0.95rem; }
 .order-receipt p { margin: 0; color: var(--color-muted); }
 .form-error { padding: 12px; border-left: 3px solid #b44939; background: #f8e9e5; color: #8a3024; font-size: 0.8rem; line-height: 1.5; }
+
+
+/* Comprobante de compra */
+.print-receipt {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 14px;
+}
+.print-receipt-header { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.print-brand { color: var(--color-green); font-family: Georgia, "Times New Roman", serif; font-size: 1.4rem; font-weight: 700; }
+.print-receipt-header h1 { margin: 0; color: var(--color-green); font-size: 1.65rem; }
+.print-receipt-header > p { margin: 0; color: var(--color-muted); font-size: 0.75rem; }
+.order-screen-actions { display: grid; width: 100%; gap: 12px; justify-items: stretch; }
+.order-screen-actions > p { width: 100%; }
+.order-receipt > h3 { margin: 0 0 3px; color: var(--color-green); font-size: 1.12rem; }
+.order-receipt .order-receipt-line { display: flex; justify-content: space-between; gap: 12px; }
+.order-receipt-group { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+.order-receipt-group h4 { margin: 0 0 3px; color: var(--color-green); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.order-receipt-group p { overflow-wrap: anywhere; }
+.print-disclaimer { margin: 0; color: var(--color-muted); font-size: 0.7rem; line-height: 1.5; text-align: center; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+
+  html, body {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  body * { visibility: hidden !important; }
+
+  .drawer-backdrop,
+  .cart-drawer,
+  .order-confirmation {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .print-receipt,
+  .print-receipt * {
+    visibility: visible !important;
+  }
+
+  .print-receipt {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: grid !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: 12px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #222222 !important;
+    box-shadow: none !important;
+    text-align: left !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-receipt-header { gap: 4px !important; }
+  .print-brand { color: #244638 !important; font-size: 22pt !important; }
+  .print-receipt-header h1 { color: #244638 !important; font-size: 18pt !important; }
+  .print-receipt-header > p { color: #555555 !important; font-size: 9pt !important; }
+  .print-receipt .order-code { color: #244638 !important; font-size: 12pt !important; }
+  .print-receipt .order-confirmation-lead {
+    max-width: none !important;
+    color: #444444 !important;
+    font-size: 10pt !important;
+    text-align: center !important;
+  }
+  .print-receipt .order-qr {
+    padding: 8px !important;
+    border: 1px solid #dddddd !important;
+    background: #ffffff !important;
+  }
+  .print-receipt .order-qr svg { width: 170px !important; height: 170px !important; }
+  .print-receipt .order-receipt {
+    display: grid !important;
+    width: 100% !important;
+    gap: 8px !important;
+    padding: 14px !important;
+    border: 1px solid #dddddd !important;
+    background: #ffffff !important;
+    color: #222222 !important;
+    font-size: 9pt !important;
+  }
+  .print-receipt .order-receipt > h3,
+  .print-receipt .order-receipt-total { color: #244638 !important; }
+  .print-receipt .order-receipt-group { border-color: #dddddd !important; }
+  .print-receipt .order-receipt-group h4 { color: #244638 !important; }
+  .print-receipt .order-receipt-group p,
+  .print-receipt .order-receipt p { color: #333333 !important; }
+  .print-receipt .print-disclaimer {
+    color: #666666 !important;
+    font-size: 8pt !important;
+  }
+}
