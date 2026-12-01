@@ -451,7 +451,7 @@ a { color: inherit; }
 @media print {
   .print-receipt .order-receipt-details {
     display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     align-items: stretch !important;
     gap: 10px !important;
   }
@@ -488,8 +488,14 @@ a { color: inherit; }
   }
   .print-receipt .receipt-detail-list { gap: 8px !important; }
   .print-receipt .receipt-detail-list > div {
-    grid-template-columns: 58px minmax(0, 1fr) !important;
-    gap: 6px !important;
+    grid-template-columns: 96px minmax(0, 1fr) !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+  }
+  .print-receipt .receipt-detail-list dt,
+  .print-receipt .receipt-detail-list dd {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
   }
   .print-receipt .receipt-detail-list dd {
     color: #222222 !important;
