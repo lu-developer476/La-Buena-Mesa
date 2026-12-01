@@ -369,8 +369,14 @@ a { color: inherit; }
 /* Datos del cliente y entrega en el comprobante */
 .order-receipt-details {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-auto-flow: row;
+  align-items: stretch;
   gap: 12px;
+}
+.order-receipt-details > .order-receipt-group {
+  width: 100%;
+  min-width: 0;
 }
 .order-receipt .order-receipt-group {
   gap: 12px;
