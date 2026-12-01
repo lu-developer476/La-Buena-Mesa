@@ -369,6 +369,7 @@ a { color: inherit; }
 /* Datos del cliente y entrega en el comprobante */
 .order-receipt-details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .order-receipt .order-receipt-group {
@@ -435,18 +436,6 @@ a { color: inherit; }
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.receipt-payment-method {
-  display: inline-flex;
-  align-items: center;
-  min-height: 25px;
-  padding: 4px 10px;
-  border: 1px solid #d9e2d4;
-  border-radius: 999px;
-  background: #edf2e9;
-  color: var(--color-green-deep);
-  font-size: 0.7rem;
-  font-weight: 800;
-}
 
 @media print {
   .print-receipt .order-receipt-details {
@@ -500,13 +489,5 @@ a { color: inherit; }
   .print-receipt .receipt-detail-list dd {
     color: #222222 !important;
     font-size: 7.5pt !important;
-  }
-  .print-receipt .receipt-payment-method {
-    min-height: 0 !important;
-    padding: 3px 8px !important;
-    border-color: #b8c8b0 !important;
-    background: #edf2e9 !important;
-    color: #18392d !important;
-    font-size: 7pt !important;
   }
 }

@@ -302,7 +302,7 @@ export default function CartDrawer({
                       )}
                       <div className="receipt-payment-row">
                         <dt>Medio de pago</dt>
-                        <dd><span className="receipt-payment-method">{order.paymentMethod}</span></dd>
+                        <dd>{order.paymentMethod}</dd>
                       </div>
                     </dl>
                   </section>
