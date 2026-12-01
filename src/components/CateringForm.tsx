@@ -13,11 +13,11 @@ export default function CateringForm() {
     const customerName = String(data.get("name") ?? "");
     const customerEmail = String(data.get("email") ?? "");
     const message = [
-      "Consulta de catering — La Buena Mesa",
-      "Nombre: " + customerName,
-      "Email: " + customerEmail,
+      "DETALLES DEL EVENTO",
       "Cantidad de personas: " + String(data.get("guests") ?? ""),
-      "Detalles: " + String(data.get("details") ?? ""),
+      "",
+      "DESCRIPCIÓN",
+      String(data.get("details") ?? ""),
     ].join("\n");
     setStatus("sending");
     setError("");

@@ -13,11 +13,10 @@ export default function SuggestionForm() {
     const customerName = String(data.get("name") ?? "");
     const customerEmail = String(data.get("email") ?? "");
     const message = [
-      "Sugerencia — La Buena Mesa",
-      "Nombre: " + customerName,
-      "Email: " + customerEmail,
       "Teléfono: " + String(data.get("phone") || "No informado"),
-      "Mensaje: " + String(data.get("message") ?? ""),
+      "",
+      "SUGERENCIA",
+      String(data.get("message") ?? ""),
     ].join("\n");
     setStatus("sending");
     setError("");

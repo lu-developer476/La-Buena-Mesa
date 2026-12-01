@@ -20,14 +20,14 @@ export default function ReservationForm() {
     const customerName = String(data.get("name") ?? "");
     const customerEmail = String(data.get("email") ?? "");
     const message = [
-      "Solicitud de reserva — La Buena Mesa",
-      "Nombre: " + customerName,
-      "Email: " + customerEmail,
+      "DATOS DE LA RESERVA",
       "Teléfono: " + String(data.get("phone") ?? ""),
       "Fecha: " + String(data.get("date") ?? ""),
       "Horario solicitado: " + String(data.get("time") ?? ""),
-      "Personas: " + String(data.get("guests") ?? ""),
-      "Comentarios: " + String(data.get("notes") || "Sin comentarios"),
+      "Cantidad de personas: " + String(data.get("guests") ?? ""),
+      "",
+      "COMENTARIOS",
+      String(data.get("notes") || "Sin comentarios"),
     ].join("\n");
 
     setStatus("sending");

@@ -27,31 +27,36 @@ export async function sendNotificationEmails({
     throw new Error("El servicio de correo todavía no está configurado.");
   }
 
-  const sendTo = (toEmail: string, toName: string) =>
-    emailjs.send(
-      serviceId,
-      templateId,
-      {
-        to_email: toEmail,
-        to_name: toName,
-        customer_name: customerName,
-        customer_email: customerEmail,
-        reply_to: customerEmail,
-        subject,
-        message,
-      },
-      { publicKey },
-    );
-
   const recipients = [
-    { email: restaurantEmail, name: "La Buena Mesa" },
-    { email: customerEmail, name: customerName },
+    {
+      email: restaurantEmail,
+      name: "equipo de La Buena Mesa",
+      replyTo: customerEmail,
+    },
+    {
+      email: customerEmail,
+      name: customerName,
+      replyTo: restaurantEmail,
+    },
   ];
   const results: boolean[] = [];
 
   for (const [index, recipient] of recipients.entries()) {
     try {
-      await sendTo(recipient.email, recipient.name);
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          to_email: recipient.email,
+          to_name: recipient.name,
+          customer_name: customerName,
+          customer_email: customerEmail,
+          reply_to: recipient.replyTo,
+          subject,
+          message,
+        },
+        { publicKey },
+      );
       results.push(true);
     } catch {
       results.push(false);

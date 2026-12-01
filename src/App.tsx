@@ -86,18 +86,29 @@ export default function App() {
     total: number;
   }) {
     setCart({});
+    const orderDate = new Intl.DateTimeFormat("es-AR", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(order.createdAt));
     const message = [
-      "Pedido confirmado — La Buena Mesa",
-      "Código: " + order.code,
-      "Cliente: " + order.customerName,
-      "Email: " + order.customerEmail,
+      "Código de pedido: " + order.code,
+      "Fecha: " + orderDate,
+      "",
+      "DATOS DEL CLIENTE",
+      "Nombre: " + order.customerName,
+      "Correo electrónico: " + order.customerEmail,
       "Teléfono: " + order.customerPhone,
+      "",
+      "ENTREGA Y PAGO",
       "Modalidad: " + (order.fulfillment === "delivery" ? "Delivery" : "Retiro en el local"),
       "Dirección: " + order.address,
       "Medio de pago: " + order.paymentMethod,
-      ...order.items.map((line) => line.quantity + " × " + line.name + " — " + formatPrice(line.lineTotal)),
-      "Total: " + formatPrice(order.total),
-    ].join("\\n");
+      "",
+      "DETALLE DEL PEDIDO",
+      ...order.items.map((line) => "• " + line.quantity + " × " + line.name + " — " + formatPrice(line.lineTotal)),
+      "",
+      "TOTAL DEL PEDIDO: " + formatPrice(order.total),
+    ].join("\n");
     try {
       await sendNotificationEmails({
         customerEmail: order.customerEmail,
