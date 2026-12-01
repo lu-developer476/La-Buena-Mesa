@@ -256,17 +256,56 @@ export default function CartDrawer({
                   <strong>{formatPrice(order.total)}</strong>
                 </div>
 
-                <div className="order-receipt-group">
-                  <h4>Datos del cliente</h4>
-                  <p>{order.customerName}</p>
-                  <p>{order.customerEmail}</p>
-                  <p>{order.customerPhone}</p>
-                </div>
+                <div className="order-receipt-details">
+                  <section className="order-receipt-group" aria-labelledby="receipt-customer-title">
+                    <header className="receipt-group-heading">
+                      <span className="receipt-group-number" aria-hidden="true">01</span>
+                      <div>
+                        <h4 id="receipt-customer-title">Datos del cliente</h4>
+                        <p>Información de contacto</p>
+                      </div>
+                    </header>
+                    <dl className="receipt-detail-list">
+                      <div>
+                        <dt>Nombre</dt>
+                        <dd>{order.customerName}</dd>
+                      </div>
+                      <div>
+                        <dt>Email</dt>
+                        <dd>{order.customerEmail}</dd>
+                      </div>
+                      <div>
+                        <dt>Teléfono</dt>
+                        <dd>{order.customerPhone}</dd>
+                      </div>
+                    </dl>
+                  </section>
 
-                <div className="order-receipt-group">
-                  <h4>Entrega y pago</h4>
-                  <p>{order.fulfillment === "delivery" ? "Delivery · " + order.address : "Retiro en el local"}</p>
-                  <p>Medio de pago: {order.paymentMethod}</p>
+                  <section className="order-receipt-group" aria-labelledby="receipt-delivery-title">
+                    <header className="receipt-group-heading">
+                      <span className="receipt-group-number" aria-hidden="true">02</span>
+                      <div>
+                        <h4 id="receipt-delivery-title">Entrega y pago</h4>
+                        <p>Cómo recibir tu pedido</p>
+                      </div>
+                    </header>
+                    <dl className="receipt-detail-list">
+                      <div>
+                        <dt>Modalidad</dt>
+                        <dd>{order.fulfillment === "delivery" ? "Delivery" : "Retiro en el local"}</dd>
+                      </div>
+                      {order.fulfillment === "delivery" && (
+                        <div>
+                          <dt>Dirección</dt>
+                          <dd>{order.address}</dd>
+                        </div>
+                      )}
+                      <div className="receipt-payment-row">
+                        <dt>Medio de pago</dt>
+                        <dd><span className="receipt-payment-method">{order.paymentMethod}</span></dd>
+                      </div>
+                    </dl>
+                  </section>
                 </div>
               </div>
 
