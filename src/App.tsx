@@ -175,7 +175,6 @@ export default function App() {
           onClick={() => setCartOpen(true)}
           aria-label={"Abrir pedido. " + cartCount + " productos"}
         >
-          <span aria-hidden="true">▱</span>
           <span>Mi pedido</span>
           <b>{cartCount}</b>
         </button>
