@@ -101,7 +101,7 @@ export default function App() {
       "",
       "ENTREGA Y PAGO",
       "Modalidad: " + (order.fulfillment === "delivery" ? "Delivery" : "Retiro en el local"),
-      "Dirección: " + order.address,
+      ...(order.fulfillment === "delivery" ? ["Dirección: " + order.address] : []),
       "Medio de pago: " + order.paymentMethod,
       "",
       "DETALLE DEL PEDIDO",

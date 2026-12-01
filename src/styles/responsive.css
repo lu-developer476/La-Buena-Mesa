@@ -291,6 +291,19 @@ a { color: inherit; }
 
   body * { visibility: hidden !important; }
 
+  /* Exclude the full website from printing; keep only the receipt drawer. */
+  .app-shell {
+    width: auto !important;
+    margin: 0 !important;
+  }
+  .app-shell > :not(.drawer-backdrop) {
+    display: none !important;
+  }
+  .drawer-dismiss,
+  .order-screen-actions {
+    display: none !important;
+  }
+
   .drawer-backdrop,
   .cart-drawer,
   .order-confirmation {
@@ -314,9 +327,7 @@ a { color: inherit; }
   }
 
   .print-receipt {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+    position: static !important;
     display: grid !important;
     width: 100% !important;
     max-width: none !important;
@@ -368,6 +379,23 @@ a { color: inherit; }
   .print-receipt .print-disclaimer {
     color: #666666 !important;
     font-size: 8pt !important;
+  }
+
+  /* Keep logical receipt rows together while allowing long orders to span pages. */
+  .print-receipt-header,
+  .print-receipt .order-qr,
+  .print-receipt .order-receipt-line,
+  .print-receipt .order-receipt-group,
+  .print-receipt .receipt-detail-list > div,
+  .print-receipt .print-disclaimer {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .print-receipt .order-receipt {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    orphans: 3;
+    widows: 3;
   }
 }
 
