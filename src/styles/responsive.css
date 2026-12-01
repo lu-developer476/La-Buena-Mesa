@@ -246,6 +246,12 @@ a { color: inherit; }
 .order-email-status { margin: 0; color: var(--color-muted); font-size: 0.78rem; line-height: 1.5; }
 .order-receipt { display: grid; width: 100%; gap: 9px; padding: 14px; background: #f5f1e8; text-align: left; font-size: 0.78rem; }
 .order-receipt > div { display: flex; justify-content: space-between; gap: 10px; }
+.order-receipt > .order-receipt-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
 .order-receipt-total { padding-top: 9px; border-top: 1px solid var(--color-border); color: var(--color-green); font-size: 0.95rem; }
 .order-receipt p { margin: 0; color: var(--color-muted); }
 .form-error { padding: 12px; border-left: 3px solid #b44939; background: #f8e9e5; color: #8a3024; font-size: 0.8rem; line-height: 1.5; }
