@@ -22,7 +22,7 @@ export default function SuggestionForm() {
     setStatus("sending");
     setError("");
     try {
-      await sendNotificationEmails({ customerEmail, customerName, subject: "Sugerencia — La Buena Mesa", message });
+      await sendNotificationEmails({ customerEmail, customerName, subject: "Sugerencia — La Buena Mesa", message, template: "contact" });
       setStatus("sent");
       form.reset();
     } catch (sendError) {

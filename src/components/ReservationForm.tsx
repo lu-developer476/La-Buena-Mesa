@@ -38,6 +38,7 @@ export default function ReservationForm() {
         customerName,
         subject: "Solicitud de reserva — La Buena Mesa",
         message,
+        template: "contact",
       });
       setStatus("sent");
       form.reset();

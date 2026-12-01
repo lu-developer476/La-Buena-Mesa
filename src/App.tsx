@@ -104,6 +104,7 @@ export default function App() {
         customerName: order.customerName,
         subject: "Pedido " + order.code + " — La Buena Mesa",
         message,
+        template: "order",
       });
       return true;
     } catch {

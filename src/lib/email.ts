@@ -5,10 +5,12 @@ type NotificationEmail = {
   customerName: string;
   subject: string;
   message: string;
+  template: "order" | "contact";
 };
 
 const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const orderTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const contactTemplateId = import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID;
 const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 const restaurantEmail = import.meta.env.VITE_RESTAURANT_EMAIL || import.meta.env.VITE_CONTACT_EMAIL;
 
@@ -17,7 +19,10 @@ export async function sendNotificationEmails({
   customerName,
   subject,
   message,
+  template,
 }: NotificationEmail) {
+  const templateId = template === "order" ? orderTemplateId : contactTemplateId;
+
   if (!serviceId || !templateId || !publicKey || !restaurantEmail) {
     throw new Error("El servicio de correo todavía no está configurado.");
   }

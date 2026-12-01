@@ -15,9 +15,10 @@ Sitio gastronómico responsive desarrollado con **React 18, TypeScript y Vite**.
 No se utiliza Firebase ni un backend propio. El envío de correos se realiza desde el navegador mediante EmailJS.
 
 1. Crear una cuenta y un servicio en EmailJS.
-2. Crear una plantilla que utilice las variables `to_email`, `to_name`, `customer_name`, `customer_email`, `reply_to`, `subject` y `message`.
-3. Configurar el destinatario de la plantilla como `{{to_email}}`.
-4. Cargar las variables del archivo `.env.example` en el entorno local y en Vercel (Production).
+2. Crear dos plantillas: **Feedback Request** para pedidos y **Contact Us** para reservas, catering y sugerencias.
+3. En ambas plantillas, configurar el destinatario como `{{to_email}}` y utilizar las variables `to_email`, `to_name`, `customer_name`, `customer_email`, `reply_to`, `subject` y `message`.
+4. Configurar `VITE_EMAILJS_TEMPLATE_ID` con el ID de Feedback Request y `VITE_EMAILJS_CONTACT_TEMPLATE_ID` con el ID de Contact Us.
+5. Cargar las variables del archivo `.env.example` en el entorno local y en Vercel (Production).
 
 La clave pública de EmailJS está diseñada para uso desde el navegador. Configurá restricciones de dominio y límites anti-spam en EmailJS. No coloques claves privadas en variables `VITE_*`.
 
