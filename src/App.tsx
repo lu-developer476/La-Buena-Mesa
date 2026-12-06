@@ -331,7 +331,7 @@ export default function App() {
           <span>Sabores que reúnen.</span>
         </div>
         <p>Palermo · Buenos Aires, Argentina</p>
-        <small>© {new Date().getFullYear()} Todos los derechos reservados - Diseño y Programación realizado por <a href="https://www.linkedin.com/in/l-montenegro/" target="_blank" rel="noopener noreferrer">Lucas Montenegro</a> ®</small>
+        <small>© {new Date().getFullYear()} La Buena Mesa. Todos los derechos reservados.</small>
       </footer>
 
       {cartOpen && (
